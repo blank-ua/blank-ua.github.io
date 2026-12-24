@@ -43,13 +43,37 @@ function cleanDots(str) {
 }
 
 function getInitials(fullName) {
-  const parts = (fullName || "").trim().split(/\s+/);
+  let clean = (fullName || "").split(",")[0].trim();
+  if (/^ТОВ|^ПП|^АТ|^КП/i.test(clean)) return "Директор / Представник";
+  clean = clean.replace(/^ФОП\s+/i, "").trim();
+  const parts = clean.split(/\s+/);
   if (parts.length >= 3) return `${parts[1][0].toUpperCase()}. ${parts[2][0].toUpperCase()}. ${parts[0]}`;
   if (parts.length === 2) return `${parts[1][0].toUpperCase()}. ${parts[0]}`;
-  return fullName || "________________";
+  return clean || "________________";
+}
+
+window.signMode = "paper";
+function setSignMode(mode) {
+  window.signMode = mode;
+  const box = document.getElementById("sigPadsContainer");
+  if (box) box.style.display = mode === "screen" ? "grid" : "none";
+  document.getElementById("btnSigPaper").style.background = mode === "paper" ? "#0f172a" : "#e2e8f0";
+  document.getElementById("btnSigPaper").style.color = mode === "paper" ? "#fff" : "#0f172a";
+  document.getElementById("btnSigScreen").style.background = mode === "screen" ? "#0f172a" : "#e2e8f0";
+  document.getElementById("btnSigScreen").style.color = mode === "screen" ? "#fff" : "#0f172a";
+  if (mode === "screen") { initSigPad("sig1", "sigImg1"); initSigPad("sig2", "sigImg2"); }
+  updatePreview(window.curDocKey);
+}
+
+function filterDocsList() {
+  const q = (document.getElementById("docSearchInp").value || "").toLowerCase().trim();
+  const sel = document.getElementById("docSelectMenu");
+  if (!sel) return;
+  [...sel.options].forEach(opt => { opt.hidden = q && !opt.text.toLowerCase().includes(q); });
 }
 
 function updatePreview(docKey) {
+  window.curDocKey = docKey;
   const tpl = DOC_TEMPLATES[docKey] || DOC_TEMPLATES.rent;
   const vals = {}; let filled = 0, clChecked = 0, activeCl = [];
   tpl.fields.forEach(f => {
@@ -67,48 +91,50 @@ function updatePreview(docKey) {
 
   const body = document.getElementById("docPaperBody");
   body.innerHTML = "";
-  body.style.cssText = "font-family:'Times New Roman',Times,serif;font-size:14px;line-height:1.5;color:#000;";
+  body.style.cssText = "font-family:'Times New Roman',Times,serif;font-size:13pt;line-height:1.45;color:#000;word-break:normal;overflow-wrap:break-word;";
 
-  // Офіційна права "шапка" адресата для Акта-претензії
   if (docKey === "heat" && vals.org) {
     const cap = document.createElement("div");
-    cap.style.cssText = "margin-left:auto;width:58%;text-align:left;font-size:13px;line-height:1.35;margin-bottom:16px;";
+    cap.style.cssText = "margin-left:auto;width:60%;text-align:left;font-size:11.5pt;line-height:1.35;margin-bottom:14px;";
     cap.innerHTML = `<b>Керівнику ${cleanDots(vals.org)}</b><br>від споживача: ${cleanDots(vals.p1)}<br>адреса: ${cleanDots(vals.addr)}`;
     body.appendChild(cap);
   }
 
   const h2 = document.createElement("h2");
-  h2.style.cssText = "text-align:center;font-size:15px;font-weight:bold;text-transform:uppercase;margin:0;letter-spacing:0.3px;";
+  h2.style.cssText = "text-align:center;font-size:14pt;font-weight:bold;text-transform:uppercase;margin:0;";
   h2.textContent = tpl.title.split("(")[0].trim().toUpperCase();
   body.appendChild(h2);
 
   const lw = document.createElement("p");
-  lw.style.cssText = "text-align:center;font-size:11.5px;color:#334155;font-style:italic;margin:2px 0 14px;";
+  lw.style.cssText = "text-align:center;font-size:10.5pt;color:#334155;font-style:italic;margin:2px 0 12px;";
   lw.textContent = tpl.law;
   body.appendChild(lw);
 
   const meta = document.createElement("div");
-  meta.style.cssText = "display:flex;justify-content:space-between;font-weight:bold;margin-bottom:12px;font-size:13.5px;";
+  meta.style.cssText = "display:flex;justify-content:space-between;font-weight:bold;margin-bottom:12px;font-size:12pt;";
   meta.innerHTML = `<span>${cleanDots(vals.city)}</span><span>${cleanDots(vals.date)}</span>`;
   body.appendChild(meta);
 
   tpl.paras(vals, activeCl.join(" ")).forEach(txt => {
     const p = document.createElement("p");
-    p.style.cssText = "margin:0 0 8px 0;text-align:justify;text-indent:1.25cm;";
+    p.style.cssText = "margin:0 0 8px 0;text-align:justify;text-indent:1cm;";
     p.textContent = cleanDots(txt);
     body.appendChild(p);
   });
 
   const signs = document.createElement("div");
-  signs.style.cssText = "margin-top:24px;display:grid;grid-template-columns:1fr 1fr;gap:20px;border-top:1px solid #94a3b8;padding-top:12px;font-size:12.5px;line-height:1.4;";
+  signs.style.cssText = "margin-top:22px;display:grid;grid-template-columns:1fr 1fr;gap:24px;border-top:1px solid #94a3b8;padding-top:12px;font-size:11pt;line-height:1.4;";
+  const sImg1 = window.signMode === "screen" ? `<img id="sigImg1" style="height:34px;display:block;margin-bottom:2px">` : `<div style="height:18px"></div>`;
+  const sImg2 = window.signMode === "screen" ? `<img id="sigImg2" style="height:34px;display:block;margin-bottom:2px">` : `<div style="height:18px"></div>`;
+
   if (docKey === "heat") {
     signs.innerHTML = `
-      <div><b>Споживач:</b><br>${cleanDots(vals.p1)}<br><br>____________ / ${getInitials(vals.p1)} /<br><img id="sigImg1" style="height:30px;display:none"></div>
-      <div><b>Свідки (сусіди):</b><br>${cleanDots(vals.p2)}<br><br>1) ____________ / підпис свідка /<br>2) ____________ / підпис свідка /<img id="sigImg2" style="height:30px;display:none"></div>`;
+      <div><b>Споживач:</b><br>${cleanDots(vals.p1)}${sImg1}____________ / ${getInitials(vals.p1)} /</div>
+      <div><b>Свідки (сусіди):</b><br>${cleanDots(vals.p2)}${sImg2}1) ____________ / підпис /<br>2) ____________ / підпис /</div>`;
   } else {
     signs.innerHTML = `
-      <div><b>Сторона 1:</b><br>${cleanDots(vals.p1)}<br><br>____________ / ${getInitials(vals.p1)} /<br><img id="sigImg1" style="height:30px;display:none"></div>
-      <div><b>Сторона 2:</b><br>${cleanDots(vals.p2)}<br><br>____________ / ${getInitials(vals.p2)} /<br><img id="sigImg2" style="height:30px;display:none"></div>`;
+      <div><b>Сторона 1:</b><br>${cleanDots(vals.p1)}${sImg1}____________ / ${getInitials(vals.p1)} /</div>
+      <div><b>Сторона 2:</b><br>${cleanDots(vals.p2)}${sImg2}____________ / ${getInitials(vals.p2)} /</div>`;
   }
   body.appendChild(signs);
   const wm = document.getElementById("paperWatermark");
@@ -117,9 +143,9 @@ function updatePreview(docKey) {
 
 function downloadWordDoc() {
   if (!isPro()) {
-    if (confirm("Завантаження у редагований файл Word (.doc) та друк чистого офіційного бланку без водяного знаку «ЗРАЗОК» доступні у PRO (1.5 € / ~65 грн).\n\nОтримати ключ?")) buyPro();
+    if (confirm("Завантаження у Word (.doc) та друк чистого бланку А4 без водяного знаку доступні у PRO (1.5 € / ~65 грн). Отримати ключ?")) buyPro();
     return;
   }
-  const blob = new Blob(["\ufeff", "<html><head><meta charset='utf-8'></head><body style='font-family:Times New Roman,serif;font-size:14pt;line-height:1.5'>" + document.getElementById("docPaperBody").innerHTML + "</body></html>"], { type: "application/msword" });
+  const blob = new Blob(["\ufeff", "<html><head><meta charset='utf-8'></head><body style='font-family:Times New Roman,serif;font-size:13pt;line-height:1.45'>" + document.getElementById("docPaperBody").innerHTML + "</body></html>"], { type: "application/msword" });
   const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "dokument_blank_ua_2026.doc"; a.click();
 }
