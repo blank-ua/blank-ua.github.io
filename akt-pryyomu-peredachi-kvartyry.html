@@ -15,7 +15,7 @@
 .meter{height:8px;background:#e2e8f0;border-radius:6px;overflow:hidden;margin:6px 0 12px}
 #strengthBar{height:100%;width:85%;background:#16a34a}
 .a4-scroll{overflow-x:auto;background:#cbd5e1;padding:10px;border-radius:8px}
-.paper{width:700px;min-height:960px;margin:0 auto;background:#fff;padding:36px 42px;box-shadow:0 4px 16px rgba(0,0,0,.15);position:relative}
+.paper{width:700px;min-height:640px;margin:0 auto;background:#fff;padding:36px 42px;box-shadow:0 4px 16px rgba(0,0,0,.15);position:relative}
 #paperWatermark{position:absolute;top:45%;left:50%;transform:translate(-50%,-50%) rotate(-25deg);font-size:44px;font-weight:900;color:rgba(220,38,38,.16);pointer-events:none}
 .sig-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
 .sig-box{border:1px dashed #94a3b8;border-radius:8px;padding:6px;text-align:center}
@@ -62,10 +62,10 @@ button{padding:10px;border:none;border-radius:8px;font-weight:700;cursor:pointer
   <div class='card'>
     <div style='font-size:11px;color:#64748b;margin-bottom:6px' class='no-p'>Аркуш формату А4 (гортайте вбік для перегляду повної ширини):</div>
     <div class='a4-scroll'><div class='paper'><div id='paperWatermark'>ЗРАЗОК · БЛАНК.UA</div><div id='docPaperBody'></div></div></div>
-    <div class='btns no-p'><button class='b-pdf' onclick='window.print()'>🖨️ Зберегти PDF / Друк А4</button><button class='b-doc' onclick='downloadWordDoc()'>📘 Завантажити Word (.doc)</button></div>
+    <div class='btns no-p'><button class='b-pdf' onclick='window.print()'>🖨️ Зберегти PDF (Зразок) / Друк</button><button class='b-doc' onclick='downloadWordDoc()'>📘 Завантажити Word (.doc)</button></div>
     <button class='b-pro no-p' onclick='buyPro()'>⭐ Прибрати «ЗРАЗОК» + Word назавжди (1.5 € / ~65 грн)</button>
     <div style='text-align:center;margin-top:6px' class='no-p'><a href='#' onclick='activatePro();return false' style='font-size:.8rem;color:#2563eb'>Ввести Pro-ключ</a></div>
   </div>
 </div>
-<script src='js/templates_ua.js?v=5'></script><script src='js/app_blank.js?v=5'></script><script src='js/legal_footer.js?v=5'></script>
+<script src='js/templates_ua.js?v=6'></script><script src='js/app_blank.js?v=6'></script><script src='js/legal_footer.js?v=6'></script>
 <script>renderDocEditor('act_flat');</script></body></html>

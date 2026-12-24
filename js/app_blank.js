@@ -134,8 +134,10 @@ function updatePreview(docKey) {
 
   const signs = document.createElement("div");
   signs.style.cssText = "margin-top:24px;display:grid;grid-template-columns:1fr 1fr;gap:24px;border-top:1px solid #94a3b8;padding-top:12px;font-size:11pt;";
-  const sImg1 = window.signMode === "screen" ? `<img id="sigImg1" style="height:34px;display:block">` : `<div style="height:18px"></div>`;
-  const sImg2 = window.signMode === "screen" ? `<img id="sigImg2" style="height:34px;display:block">` : `<div style="height:18px"></div>`;
+  const cv1 = document.getElementById("sig1"), cv2 = document.getElementById("sig2");
+  const u1 = cv1 ? cv1.toDataURL() : "", u2 = cv2 ? cv2.toDataURL() : "";
+  const sImg1 = window.signMode === "screen" ? `<img id="sigImg1" src="${u1}" style="height:36px;display:block;margin:2px 0 -10px 12px;">` : `<div style="height:22px"></div>`;
+  const sImg2 = window.signMode === "screen" ? `<img id="sigImg2" src="${u2}" style="height:36px;display:block;margin:2px 0 -10px 12px;">` : `<div style="height:22px"></div>`;
 
   if (["resign", "vacation", "raport"].includes(docKey)) {
     signs.innerHTML = `<div><b>Дата:</b> ${cleanDots(vals.date)}</div><div><b>Підпис:</b>${sImg1}____________ / ${getInitials(vals.p1)} /</div>`;
