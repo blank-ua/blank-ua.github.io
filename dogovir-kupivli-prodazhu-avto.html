@@ -14,7 +14,7 @@
 .chk-row{display:flex;gap:8px;font-size:.82rem;margin:6px 0;cursor:pointer}
 .meter{height:8px;background:#e2e8f0;border-radius:6px;overflow:hidden;margin:6px 0 12px}
 #strengthBar{height:100%;width:85%;background:#16a34a}
-.a4-scroll{overflow-x:auto;background:#cbd5e1;padding:10px;border-radius:8px}
+.a4-scroll{background:#e2e8f0;padding:8px;border-radius:8px;width:100%}
 .paper{width:700px;min-height:640px;margin:0 auto;background:#fff;padding:36px 42px;box-shadow:0 4px 16px rgba(0,0,0,.15);position:relative}
 #paperWatermark{position:absolute;top:45%;left:50%;transform:translate(-50%,-50%) rotate(-25deg);font-size:44px;font-weight:900;color:rgba(220,38,38,.16);pointer-events:none}
 .sig-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
@@ -60,7 +60,7 @@ button{padding:10px;border:none;border-radius:8px;font-weight:700;cursor:pointer
     </div>
   </div>
   <div class='card'>
-    <div style='font-size:11px;color:#64748b;margin-bottom:6px' class='no-p'>Аркуш формату А4 (гортайте вбік для перегляду повної ширини):</div>
+    <div style='font-size:11px;color:#64748b;margin-bottom:6px' class='no-p'>Попередній перегляд документа (при друці стане у формат А4):</div>
     <div class='a4-scroll'><div class='paper'><div id='paperWatermark'>ЗРАЗОК · БЛАНК.UA</div><div id='docPaperBody'></div></div></div>
     <div class='btns no-p'><button class='b-pdf' onclick='window.print()'>🖨️ Зберегти PDF (Зразок) / Друк</button><button class='b-doc' onclick='downloadWordDoc()'>📘 Завантажити Word (.doc)</button></div>
     <button class='b-pro no-p' onclick='buyPro()'>⭐ Прибрати «ЗРАЗОК» + Word назавжди (1.5 € / ~65 грн)</button>

@@ -101,17 +101,17 @@ function updatePreview(docKey) {
 
   const body = document.getElementById("docPaperBody");
   body.innerHTML = "";
-  body.style.cssText = "font-family:'Times New Roman',Times,serif;font-size:13pt;line-height:1.45;color:#000;";
+  body.style.cssText = "font-family:'Times New Roman',Times,serif;font-size:13px;line-height:1.45;color:#000;";
 
   if (["heat", "resign", "vacation", "raport"].includes(docKey) && vals.org) {
     const cap = document.createElement("div");
-    cap.style.cssText = "margin-left:auto;width:58%;text-align:left;font-size:12pt;line-height:1.35;margin-bottom:16px;";
+    cap.style.cssText = "margin-left:auto;width:58%;text-align:left;font-size:12.5px;line-height:1.35;margin-bottom:16px;";
     cap.innerHTML = `<b>${cleanDots(vals.org)}</b><br>від: ${cleanDots(vals.p1)}${vals.addr ? "<br>адреса: " + cleanDots(vals.addr) : ""}`;
     body.appendChild(cap);
   }
 
   const h2 = document.createElement("h2");
-  h2.style.cssText = "text-align:center;font-size:14pt;font-weight:bold;text-transform:uppercase;margin:0;";
+  h2.style.cssText = "text-align:center;font-size:15px;font-weight:bold;text-transform:uppercase;margin:0;";
   h2.textContent = tpl.title.split("(")[0].trim().toUpperCase();
   body.appendChild(h2);
 
@@ -121,19 +121,19 @@ function updatePreview(docKey) {
   body.appendChild(lw);
 
   const meta = document.createElement("div");
-  meta.style.cssText = "display:flex;justify-content:space-between;font-weight:bold;margin-bottom:12px;font-size:12pt;";
+  meta.style.cssText = "display:flex;justify-content:space-between;font-weight:bold;margin-bottom:12px;font-size:12.5px;";
   meta.innerHTML = `<span>${cleanDots(vals.city)}</span><span>${cleanDots(vals.date)}</span>`;
   body.appendChild(meta);
 
   tpl.paras(vals, activeCl.join(" ")).forEach(txt => {
     const p = document.createElement("p");
-    p.style.cssText = "margin:0 0 8px 0;text-align:justify;text-indent:1cm;";
+    p.style.cssText = "margin:0 0 8px 0;text-align:justify;text-indent:18px;";
     p.textContent = cleanDots(txt);
     body.appendChild(p);
   });
 
   const signs = document.createElement("div");
-  signs.style.cssText = "margin-top:24px;display:grid;grid-template-columns:1fr 1fr;gap:24px;border-top:1px solid #94a3b8;padding-top:12px;font-size:11pt;";
+  signs.style.cssText = "margin-top:24px;display:grid;grid-template-columns:1fr 1fr;gap:24px;border-top:1px solid #94a3b8;padding-top:12px;font-size:11.5px;";
   const cv1 = document.getElementById("sig1"), cv2 = document.getElementById("sig2");
   const u1 = cv1 ? cv1.toDataURL() : "", u2 = cv2 ? cv2.toDataURL() : "";
   const sImg1 = window.signMode === "screen" ? `<img id="sigImg1" src="${u1}" style="height:36px;display:block;margin:2px 0 -10px 12px;">` : `<div style="height:22px"></div>`;
@@ -150,6 +150,6 @@ function updatePreview(docKey) {
 
 function downloadWordDoc() {
   if (!isPro()) { if (confirm("Експорт у Word (.doc) та друк чистого бланку А4 без водяного знаку доступні у PRO (1.5 € / ~65 грн). Отримати ключ?")) buyPro(); return; }
-  const blob = new Blob(["\ufeff", "<html><head><meta charset='utf-8'></head><body style='font-family:Times New Roman,serif;font-size:13pt;line-height:1.45'>" + document.getElementById("docPaperBody").innerHTML + "</body></html>"], { type: "application/msword" });
+  const blob = new Blob(["\ufeff", "<html><head><meta charset='utf-8'></head><body style='font-family:Times New Roman,serif;font-size:13px;line-height:1.45'>" + document.getElementById("docPaperBody").innerHTML + "</body></html>"], { type: "application/msword" });
   const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "dokument_blank_ua_2026.doc"; a.click();
 }
