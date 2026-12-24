@@ -38,33 +38,88 @@ function renderDocEditor(docKey) {
   updatePreview(docKey); initSigPad("sig1", "sigImg1"); initSigPad("sig2", "sigImg2");
 }
 
+function cleanDots(str) {
+  return (str || "").replace(/\.\.+/g, ".").replace(/\s+\./g, ".").trim();
+}
+
+function getInitials(fullName) {
+  const parts = (fullName || "").trim().split(/\s+/);
+  if (parts.length >= 3) return `${parts[1][0].toUpperCase()}. ${parts[2][0].toUpperCase()}. ${parts[0]}`;
+  if (parts.length === 2) return `${parts[1][0].toUpperCase()}. ${parts[0]}`;
+  return fullName || "________________";
+}
+
 function updatePreview(docKey) {
   const tpl = DOC_TEMPLATES[docKey] || DOC_TEMPLATES.rent;
   const vals = {}; let filled = 0, clChecked = 0, activeCl = [];
-  tpl.fields.forEach(f => { const el = document.getElementById("f_" + f.id); vals[f.id] = el ? el.value.trim() : f.val; if (vals[f.id].length >= 2) filled++; });
-  tpl.clauses.forEach(c => { const el = document.getElementById("c_" + c.id); if (el && el.checked) { activeCl.push(c.txt); clChecked++; } });
+  tpl.fields.forEach(f => {
+    const el = document.getElementById("f_" + f.id);
+    vals[f.id] = el ? el.value.trim() : f.val;
+    if (vals[f.id].length >= 2) filled++;
+  });
+  tpl.clauses.forEach(c => {
+    const el = document.getElementById("c_" + c.id);
+    if (el && el.checked) { activeCl.push(c.txt); clChecked++; }
+  });
   const score = Math.min(100, Math.round((filled / tpl.fields.length) * 75 + (tpl.clauses.length ? (clChecked / tpl.clauses.length) * 25 : 25)));
   document.getElementById("strengthBar").style.width = score + "%";
   document.getElementById("strengthTxt").textContent = "Юридична захищеність документа: " + score + "%";
 
   const body = document.getElementById("docPaperBody");
   body.innerHTML = "";
-  const h2 = document.createElement("h2"); h2.style.cssText = "text-align:center;margin:0"; h2.textContent = tpl.title.toUpperCase(); body.appendChild(h2);
-  const lw = document.createElement("p"); lw.style.cssText = "text-align:center;font-size:11px;color:#475569;margin:2px 0 10px"; lw.textContent = tpl.law; body.appendChild(lw);
-  const meta = document.createElement("div"); meta.style.cssText = "display:flex;justify-content:space-between;font-weight:bold;margin-bottom:10px";
-  meta.innerHTML = `<span>${vals.city || ""}</span><span>${vals.date || ""}</span>`; body.appendChild(meta);
+  body.style.cssText = "font-family:'Times New Roman',Times,serif;font-size:14px;line-height:1.5;color:#000;";
 
-  tpl.paras(vals, activeCl.join(" ")).forEach(txt => { const p = document.createElement("p"); p.textContent = txt; body.appendChild(p); });
+  // Офіційна права "шапка" адресата для Акта-претензії
+  if (docKey === "heat" && vals.org) {
+    const cap = document.createElement("div");
+    cap.style.cssText = "margin-left:auto;width:58%;text-align:left;font-size:13px;line-height:1.35;margin-bottom:16px;";
+    cap.innerHTML = `<b>Керівнику ${cleanDots(vals.org)}</b><br>від споживача: ${cleanDots(vals.p1)}<br>адреса: ${cleanDots(vals.addr)}`;
+    body.appendChild(cap);
+  }
+
+  const h2 = document.createElement("h2");
+  h2.style.cssText = "text-align:center;font-size:15px;font-weight:bold;text-transform:uppercase;margin:0;letter-spacing:0.3px;";
+  h2.textContent = tpl.title.split("(")[0].trim().toUpperCase();
+  body.appendChild(h2);
+
+  const lw = document.createElement("p");
+  lw.style.cssText = "text-align:center;font-size:11.5px;color:#334155;font-style:italic;margin:2px 0 14px;";
+  lw.textContent = tpl.law;
+  body.appendChild(lw);
+
+  const meta = document.createElement("div");
+  meta.style.cssText = "display:flex;justify-content:space-between;font-weight:bold;margin-bottom:12px;font-size:13.5px;";
+  meta.innerHTML = `<span>${cleanDots(vals.city)}</span><span>${cleanDots(vals.date)}</span>`;
+  body.appendChild(meta);
+
+  tpl.paras(vals, activeCl.join(" ")).forEach(txt => {
+    const p = document.createElement("p");
+    p.style.cssText = "margin:0 0 8px 0;text-align:justify;text-indent:1.25cm;";
+    p.textContent = cleanDots(txt);
+    body.appendChild(p);
+  });
 
   const signs = document.createElement("div");
-  signs.style.cssText = "margin-top:22px;display:grid;grid-template-columns:1fr 1fr;gap:16px;border-top:1px solid #cbd5e1;padding-top:10px;font-size:12px";
-  signs.innerHTML = `<div><b>Сторона 1:</b><br>${vals.p1 || ""}<br><br>Підпис: __________ <img id="sigImg1" style="height:32px;display:none"></div><div><b>Сторона 2:</b><br>${vals.p2 || ""}<br><br>Підпис: __________ <img id="sigImg2" style="height:32px;display:none"></div>`;
+  signs.style.cssText = "margin-top:24px;display:grid;grid-template-columns:1fr 1fr;gap:20px;border-top:1px solid #94a3b8;padding-top:12px;font-size:12.5px;line-height:1.4;";
+  if (docKey === "heat") {
+    signs.innerHTML = `
+      <div><b>Споживач:</b><br>${cleanDots(vals.p1)}<br><br>____________ / ${getInitials(vals.p1)} /<br><img id="sigImg1" style="height:30px;display:none"></div>
+      <div><b>Свідки (сусіди):</b><br>${cleanDots(vals.p2)}<br><br>1) ____________ / підпис свідка /<br>2) ____________ / підпис свідка /<img id="sigImg2" style="height:30px;display:none"></div>`;
+  } else {
+    signs.innerHTML = `
+      <div><b>Сторона 1:</b><br>${cleanDots(vals.p1)}<br><br>____________ / ${getInitials(vals.p1)} /<br><img id="sigImg1" style="height:30px;display:none"></div>
+      <div><b>Сторона 2:</b><br>${cleanDots(vals.p2)}<br><br>____________ / ${getInitials(vals.p2)} /<br><img id="sigImg2" style="height:30px;display:none"></div>`;
+  }
   body.appendChild(signs);
-  const wm = document.getElementById("paperWatermark"); if (wm) wm.style.display = isPro() ? "none" : "block";
+  const wm = document.getElementById("paperWatermark");
+  if (wm) wm.style.display = isPro() ? "none" : "block";
 }
 
 function downloadWordDoc() {
-  if (!isPro()) { if (confirm("Завантаження у Word (.doc) та друк без водяного знаку доступні у PRO (1.5 € / ~65 грн). Отримати ключ?")) buyPro(); return; }
-  const blob = new Blob(["\ufeff", "<html><head><meta charset='utf-8'></head><body>" + document.getElementById("docPaperBody").innerHTML + "</body></html>"], { type: "application/msword" });
-  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "dokument_blank_ua.doc"; a.click();
+  if (!isPro()) {
+    if (confirm("Завантаження у редагований файл Word (.doc) та друк чистого офіційного бланку без водяного знаку «ЗРАЗОК» доступні у PRO (1.5 € / ~65 грн).\n\nОтримати ключ?")) buyPro();
+    return;
+  }
+  const blob = new Blob(["\ufeff", "<html><head><meta charset='utf-8'></head><body style='font-family:Times New Roman,serif;font-size:14pt;line-height:1.5'>" + document.getElementById("docPaperBody").innerHTML + "</body></html>"], { type: "application/msword" });
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "dokument_blank_ua_2026.doc"; a.click();
 }
